@@ -1,0 +1,286 @@
+#include <Arduino.h>
+
+// ==============================================================================
+// 1. RAMPS 1.4 PIN DEFINITIONS
+// ==============================================================================
+const int STEP_PINS[]  = {26, 36, 60, 46, 54};
+const int DIR_PINS[]   = {28, 34, 61, 48, 55};
+const int EN_PINS[]    = {24, 30, 56, 62, 38};
+
+// Limit Switch Pins (X-MIN, Y-MIN, Z-MIN, X-MAX, Y-MAX)
+const int LIMIT_PINS[] = {19, 14, 18, 16, 15}; 
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/////////////////// HOMING //////////////////////////////////////////////////////////
+
+const int ZERO_POSITIONS[5] = {200, -600, -250, 150, 45};
+const int ZERO_POS[5] = {200, 600, 250, 150, 45};
+const int HOMING_DIR[5]      = {-1, 1, 1, -1, -1};
+bool is_zero[5] ={FALSE,FALSE,FALSE,FALSE,FALSE};
+int counter[5]={0,0,0,0,0};
+
+
+
+
+/////////////////// HOMING //////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////
+
+// ==============================================================================
+// 2. DIRECTION CONFIGURATION
+// ==============================================================================
+const int MOTOR_DIRS[] = { 1,  1,  1,  1,  1 };
+
+// Target and Math Trackers
+long targets[5] = {0, 0, 0, 0, 0}; 
+long error_buckets[5] = {0, 0, 0, 0, 0}; 
+
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////// Homing Function /////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+void homing_joint(int joint, int DIR_PINS[], int HOMING_DIR[], int STEP_PINS[], int counter[], int ZERO_POS[], bool is_zero[])
+{
+
+  for(int i=0; i<5;i++)
+  {
+    digitalWrite(DIR_PINS[i],(HOMING_DIR[i]>0?HIGH:LOW));
+      while(true)
+    {
+
+      digitalWrite(STEP_PIN(i),HIGH);
+      delayMicroseconds(2000);
+      digitalWrite(STEP_PIN(i),LOW);
+      delayMicroseconds(2000);
+
+      if(LIMIT_PINS[i]==LOW)
+      {
+        counter[i]=0;
+        break;
+      }
+      
+
+    }
+
+    digitalWrite(DIR_PINS[i],(HOMING_DIR[i]>0?LOW:HIGH));
+    
+    for(int j=0; j < ZERO_POS[i]; j++)
+    {
+      digitalWrite(DIR_PINS[i],(HOMING_DIR[i]>0?LOW:HIGH));
+
+      digitalWrite(STEP_PIN(i),HIGH);
+      delayMicroseconds(2000);
+      digitalWrite(STEP_PIN(i),LOW);
+      delayMicroseconds(2000);
+      
+      counter[i]=j
+    }
+    
+  }
+
+}
+
+
+
+
+void home(int STEP_PINS[], int DIR_PINS[], int HOMING_DIR[])
+{
+  for (int i=0; i<5; i++)
+  {
+    digitalWrite(DIR_PINS[i],(HOMING_DIR[i]>0?HIGH:LOW));
+  }
+  
+  for(int i=0; i<5; i++)
+  {
+    homing_joint(i);
+  }
+
+}
+
+
+
+// ==============================================================================
+// 5. BRESENHAM'S ENGINE WITH INSTANT HALT
+// ============================================================================== //////////////////////////////////////////////////////////////////////////////////////////
+void executeInterpolatedMove(long max_steps) {
+  for (int i = 0; i < 5; i++) error_buckets[i] = 0;
+  
+  // Array to track if a motor hit its switch and needs to be locked out
+  bool joint_halted[5] = {false, false, false, false, false};
+
+  for (long i = 0; i < max_steps; i++) {
+    
+    // --- 0. FAST DIAGNOSTIC LIMIT CHECK ---
+    for (int j = 0; j < 5; j++) {
+      // If we haven't halted yet, and the switch reads LOW
+      if (!joint_halted[j] && digitalRead(LIMIT_PINS[j]) == LOW) {
+        joint_halted[j] = true; // Lock this specific motor out of the loop!
+        Serial.print("!!! HALT: Joint "); Serial.print(j + 1); Serial.println(" limit switch triggered! !!!");
+      }
+    }
+
+    // --- 1. FILL BUCKETS & PULL HIGH ---
+    for (int j = 0; j < 5; j++) {
+      if (joint_halted[j]) continue; // If it hit the switch, skip it completely
+      
+      error_buckets[j] += targets[j]; 
+      if (error_buckets[j] >= max_steps) {
+        digitalWrite(STEP_PINS[j], HIGH); 
+      }
+    }
+    
+    delayMicroseconds(2000); // Master Speed Limit
+
+    // --- 2. EMPTY BUCKETS & PULL LOW ---
+    for (int j = 0; j < 5; j++) {
+      if (joint_halted[j]) continue; // If it hit the switch, skip it completely
+      
+      if (error_buckets[j] >= max_steps) {
+        digitalWrite(STEP_PINS[j], LOW);
+        error_buckets[j] -= max_steps; 
+      }
+    }
+    
+    delayMicroseconds(2000);
+  }
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+// ==============================================================================
+// 3. SETUP
+// ==============================================================================
+void setup() {
+  Serial.begin(115200);
+
+  for (int i = 0; i < 5; i++) {
+    pinMode(EN_PINS[i], OUTPUT);
+    digitalWrite(EN_PINS[i], LOW); 
+    
+    pinMode(DIR_PINS[i], OUTPUT);
+    pinMode(STEP_PINS[i], OUTPUT);
+    
+    // Enable internal pullup resistors for the limit switches
+    pinMode(LIMIT_PINS[i], INPUT_PULLUP);
+  }
+  
+  Serial.println("\n=================================================");
+  Serial.println("  SMART DIAGNOSTIC CONTROLLER READY");
+  Serial.println("=================================================");
+  Serial.println("Send targets formatted like this:");
+  Serial.println("  j1:200,j2:300,j3:50,j4:0,j5:10");
+  Serial.println("=================================================\n");
+}
+
+// ==============================================================================
+// 4. SERIAL COMMAND LISTENER
+// ==============================================================================
+void loop() {
+  if (Serial.available() > 0) {
+    delay(10); 
+    String input = Serial.readStringUntil('\n');
+    input.trim();
+    input.toLowerCase();
+
+    for (int i = 0; i < 5; i++) targets[i] = 0;
+
+    for (int i = 0; i < 5; i++) {
+      String key = "j" + String(i + 1) + ":";
+      int idx = input.indexOf(key);
+      if (idx != -1) {
+        int start = idx + key.length();
+        int end = input.indexOf(",", start);
+        if (end == -1) end = input.length();
+        targets[i] = input.substring(start, end).toInt();
+      }
+    }
+
+    long max_steps = 0;
+    for (int i = 0; i < 5; i++) {
+      if (targets[i] > max_steps) max_steps = targets[i];
+    }
+
+    if (max_steps > 0) {
+      Serial.print(">>> EXECUTING MASTER LOOP FOR "); 
+      Serial.print(max_steps); 
+      Serial.println(" STEPS.");
+      
+      for (int i = 0; i < 5; i++) {
+        digitalWrite(DIR_PINS[i], MOTOR_DIRS[i] == 1 ? HIGH : LOW);
+      }
+
+      executeInterpolatedMove(max_steps);
+      
+      Serial.println(">>> MOVEMENT COMPLETE. AWAITING NEXT COMMAND.\n");
+    } else {
+      Serial.println(">>> ERROR: No valid steps found.");
+    }
+  }
+}
+
+
+}
+
+
+
+
+
+
+
+
+
+
+/////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////// Homing Function /////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+void homing_all_joints() {
+  
+  for(int i = 0; i < 5; i++) {
+    
+    // 1. Set Homing Direction
+    digitalWrite(DIR_PINS[i], (HOMING_DIR[i] > 0 ? HIGH : LOW));
+    
+    // 2. Step until switch is hit
+    while(true) {
+      digitalWrite(STEP_PINS[i], HIGH);
+      delayMicroseconds(2000);
+      digitalWrite(STEP_PINS[i], LOW);
+      delayMicroseconds(2000);
+
+      // Read the physical voltage of the pin!
+      if(digitalRead(LIMIT_PINS[i]) == LOW) {
+        counter[i] = 0; // Reset memory to 0
+        break;          // Escape the while loop
+      }
+    }
+
+    // 3. Reverse Direction
+    digitalWrite(DIR_PINS[i], (HOMING_DIR[i] > 0 ? LOW : HIGH));
+    
+    // 4. Move to Zero Position (Rest Pose)
+    for(int j = 0; j < ZERO_POS[i]; j++) {
+      digitalWrite(STEP_PINS[i], HIGH);
+      delayMicroseconds(2000);
+      digitalWrite(STEP_PINS[i], LOW);
+      delayMicroseconds(2000);
+      
+      counter[i] = j; // Track the steps mathematically
+    }
+    
+    is_zero[i] = true; // Mark this joint as successfully homed
+  }
+}/////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
