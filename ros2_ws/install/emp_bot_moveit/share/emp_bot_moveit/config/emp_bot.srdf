@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<robot name="emp_bot_description">
+
+  <!-- Six revolute joints controlling the arm. -->
+  <group name="arm">
+    <joint name="joint_1"/>
+    <joint name="joint_2"/>
+    <joint name="joint_3"/>
+    <joint name="joint_4"/>
+    <joint name="joint_5"/>
+    <joint name="joint_6"/>
+  </group>
+
+  <!-- Two independently actuated prismatic fingers. -->
+  <group name="gripper">
+    <joint name="joint_7"/>
+    <joint name="joint_8"/>
+  </group>
+
+  <end_effector name="emp_bot_gripper"
+                parent_link="link_6"
+                group="gripper"
+                parent_group="arm"/>
+
+  <!-- All-zero arm configuration; valid within the URDF joint limits. -->
+  <group_state name="home" group="arm">
+    <joint name="joint_1" value="0"/>
+    <joint name="joint_2" value="0"/>
+    <joint name="joint_3" value="0"/>
+    <joint name="joint_4" value="0"/>
+    <joint name="joint_5" value="0"/>
+    <joint name="joint_6" value="0"/>
+  </group_state>
+
+  <!-- Both finger joints range from 0 to 0.018 m in the URDF. -->
+  <group_state name="open" group="gripper">
+    <joint name="joint_7" value="0.018"/>
+    <joint name="joint_8" value="0.018"/>
+  </group_state>
+  <group_state name="closed" group="gripper">
+    <joint name="joint_7" value="0"/>
+    <joint name="joint_8" value="0"/>
+  </group_state>
+
+  <!-- Adjacent links are excluded from self-collision checks. -->
+  <disable_collisions link1="base_link" link2="link_1" reason="Adjacent"/>
+  <disable_collisions link1="link_1" link2="link_2" reason="Adjacent"/>
+  <disable_collisions link1="link_2" link2="link_3" reason="Adjacent"/>
+  <disable_collisions link1="link_3" link2="link_4" reason="Adjacent"/>
+  <disable_collisions link1="link_4" link2="link_5" reason="Adjacent"/>
+  <disable_collisions link1="link_5" link2="link_6" reason="Adjacent"/>
+  <disable_collisions link1="link_6" link2="link_7attached" reason="Adjacent"/>
+  <disable_collisions link1="link_6" link2="link_8" reason="Adjacent"/>
+  <disable_collisions link1="link_7attached" link2="rgbd_camera_link" reason="Adjacent"/>
+  <disable_collisions link1="rgbd_camera_link" link2="rgbd_camera_optical_frame" reason="Adjacent"/>
+
+</robot>

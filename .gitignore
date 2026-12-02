@@ -1,2 +1,5 @@
 .pio 
 .vscode/ 
+ros2_ws/log/
+ros2_ws/build/**/colcon_command_prefix_build*.env
+

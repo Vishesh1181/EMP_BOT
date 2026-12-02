@@ -1,0 +1,2 @@
+/home/emp/emp_bot/install/emp_bot_controller/lib/emp_bot_controller/slider_control
+/home/emp/emp_bot/install/emp_bot_controller/lib/emp_bot_controller/color_detector

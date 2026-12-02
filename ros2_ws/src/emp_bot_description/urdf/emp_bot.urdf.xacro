@@ -1,0 +1,618 @@
+<?xml version="1.0"?>
+<robot name="emp_bot_description" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+
+
+<xacro:include filename="$(find emp_bot_description)/urdf/emp_bot_gazebo.xacro" />
+<xacro:include filename="$(find emp_bot_description)/urdf/emp_bot_ros2_control.xacro" />
+
+<link name="world"/>
+<joint name="world_to_base" type="fixed">
+  <parent link="world"/>
+  <child link="base_link"/>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+</joint>
+
+
+
+
+  <link
+    name="base_link">
+    <inertial>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+  <mass value="1.0"/>
+  <inertia
+    ixx="0.01"
+    iyy="0.01"
+    izz="0.01"
+    ixy="0.0"
+    ixz="0.0"
+    iyz="0.0"/>
+</inertial>
+
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/base_link.STL" />
+      </geometry>
+      <material name="grey">
+  <color rgba="0.2 0.2 0.2 1.0"/>
+</material>
+
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="link_1">
+    <inertial>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+  <mass value="1.0"/>
+  <inertia
+    ixx="0.01"
+    iyy="0.01"
+    izz="0.01"
+    ixy="0.0"
+    ixz="0.0"
+    iyz="0.0"/>
+</inertial>
+
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_1.STL" />
+      </geometry>
+      <material name="grey">
+  <color rgba="0.2 0.2 0.2 1.0"/>
+</material>
+
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_1"
+    type="revolute">
+    <dynamics damping="0.5" friction="0.1"/>
+
+    <origin
+      xyz="0 0 0.087"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="link_1" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-1.571"
+      upper="1.571"
+      effort="30"
+      velocity="5" />
+  </joint>
+  <link
+    name="link_2">
+    <inertial>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+  <mass value="1.0"/>
+  <inertia
+    ixx="0.01"
+    iyy="0.01"
+    izz="0.01"
+    ixy="0.0"
+    ixz="0.0"
+    iyz="0.0"/>
+</inertial>
+
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_2.STL" />
+      </geometry>
+      <material name="grey">
+  <color rgba="0.2 0.2 0.2 1.0"/>
+</material>
+
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_2"
+    type="revolute">
+    <dynamics damping="0.5" friction="0.1"/>
+
+    <origin
+      xyz="0.0375 0.0264 0.0483"
+      rpy="1.5708 0 3.1416" />
+    <parent
+      link="link_1" />
+    <child
+      link="link_2" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-0.524"
+      upper="1"
+      effort="30"
+      velocity="5" />
+  </joint>
+  <link
+    name="link_3">
+   <inertial>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+  <mass value="1.0"/>
+  <inertia
+    ixx="0.01"
+    iyy="0.01"
+    izz="0.01"
+    ixy="0.0"
+    ixz="0.0"
+    iyz="0.0"/>
+</inertial>
+
+
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_3.STL" />
+      </geometry>
+     <material name="grey">
+  <color rgba="0.2 0.2 0.2 1.0"/>
+</material>
+
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_3"
+    type="revolute">
+    <dynamics damping="0.5" friction="0.1"/>
+
+    <origin
+      xyz="0.0043128 0.15994 -0.0604"
+      rpy="0 0 0" />
+    <parent
+      link="link_2" />
+    <child
+      link="link_3" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-0.785"
+      upper="0.785"
+      effort="30"
+      velocity="5" />
+  </joint>
+  <link
+    name="link_4">
+    <inertial>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+  <mass value="1.0"/>
+  <inertia
+    ixx="0.01"
+    iyy="0.01"
+    izz="0.01"
+    ixy="0.0"
+    ixz="0.0"
+    iyz="0.0"/>
+</inertial>
+
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_4.STL" />
+      </geometry>
+     <material name="grey">
+  <color rgba="0.2 0.2 0.2 1.0"/>
+</material>
+
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_4"
+    type="revolute">
+    <dynamics damping="0.5" friction="0.1"/>
+
+    <origin
+      xyz="0.085511 0.013112 0.03375"
+      rpy="0.040983 1.5708 0.018867" />
+    <parent
+      link="link_3" />
+    <child
+      link="link_4" />
+    <axis
+      xyz="0 -3.5889E-05 1" />
+    <limit
+      lower="-1.571"
+      upper="1.571"
+      effort="30"
+      velocity="5" />
+  </joint>
+  <link
+    name="link_5">
+   <inertial>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+  <mass value="1.0"/>
+  <inertia
+    ixx="0.01"
+    iyy="0.01"
+    izz="0.01"
+    ixy="0.0"
+    ixz="0.0"
+    iyz="0.0"/>
+</inertial>
+
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_5.STL" />
+      </geometry>
+      <material name="grey">
+  <color rgba="0.2 0.2 0.2 1.0"/>
+</material>
+
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_5.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_5"
+    type="revolute">
+    <dynamics damping="0.5" friction="0.1"/>
+
+    <origin
+      xyz="-0.013956 0.0028539 -0.2286"
+      rpy="-1.5708 1.5491 -1.7761" />
+    <parent
+      link="link_4" />
+    <child
+      link="link_5" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-0.785"
+      upper="0.785"
+      effort="30"
+      velocity="5" />
+  </joint>
+  <link
+    name="link_6">
+    <inertial>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+  <mass value="1.0"/>
+  <inertia
+    ixx="0.01"
+    iyy="0.01"
+    izz="0.01"
+    ixy="0.0"
+    ixz="0.0"
+    iyz="0.0"/>
+</inertial>
+
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_6.STL" />
+      </geometry>
+      <material name="grey">
+  <color rgba="0.2 0.2 0.2 1.0"/>
+</material>
+
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_6.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_6"
+    type="revolute">
+    <dynamics damping="0.5" friction="0.1"/>
+
+    <origin
+      xyz="0.025978 0.0010752 0.014"
+      rpy="-1.5708 -1.3654 1.6122" />
+    <parent
+      link="link_5" />
+    <child
+      link="link_6" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-1.54"
+      upper="1.54"
+      effort="30"
+      velocity="5" />
+  </joint>
+
+ <link
+    name="link_7attached">
+   <inertial>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+  <mass value="0.5"/>
+  <inertia
+    ixx="0.01"
+    iyy="0.01"
+    izz="0.01"
+    ixy="0.0"
+    ixz="0.0"
+    iyz="0.0"/>
+</inertial>
+
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_7attached.STL" />
+      </geometry>
+      <material name="grey">
+  <color rgba="0.001 0.250 0.55 1.0"/>
+</material>
+
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_7attached.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_7"
+    type="prismatic">
+    <origin
+      xyz="-0.021576 -0.0067098 -0.04191"
+      rpy="-1.5708 1.5294 -1.5843" />
+    <parent
+      link="link_6" />
+    <child
+      link="link_7attached" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="0.018"
+      effort="30"
+      velocity="5" />
+  </joint>
+  <link
+    name="link_8">
+    <inertial>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+  <mass value="0.5"/>
+  <inertia
+    ixx="0.01"
+    iyy="0.01"
+    izz="0.01"
+    ixy="0.0"
+    ixz="0.0"
+    iyz="0.0"/>
+</inertial>
+
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_8.STL" />
+      </geometry>
+      <material name="grey">
+  <color rgba="0.001 0.250 0.55 1.0"/>
+</material>
+
+    </visual>
+    <collision>
+      <origin                  
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://emp_bot_description/meshes/link_8.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint_8"
+    type="prismatic">
+    <origin
+      xyz="0.021436 -0.0073896 -0.04191"
+      rpy="-1.6675 1.5292 -1.6676" />
+    <parent
+      link="link_6" />
+    <child
+      link="link_8" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="0.018"
+      effort="30"
+      velocity="5" />
+  </joint>
+  
+<!-- <ros2_control name="emp_bot_description_system" type="system">
+  <hardware>
+    <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+
+  </hardware>
+
+  <joint name="joint_1">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+    <state_interface name="velocity"/>
+  </joint>
+
+  <joint name="joint_2">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+    <state_interface name="velocity"/>
+  </joint>
+
+  <joint name="joint_3">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+    <state_interface name="velocity"/>
+  </joint>
+
+  <joint name="joint_4">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+    <state_interface name="velocity"/>
+  </joint>
+
+  <joint name="joint_5">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+    <state_interface name="velocity"/>
+  </joint>
+
+  <joint name="joint_6">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+    <state_interface name="velocity"/>
+  </joint>
+
+  <joint name="joint_7">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+    <state_interface name="velocity"/>
+  </joint>
+
+  <joint name="joint_8">
+    <command_interface name="position"/>
+    <state_interface name="position"/>
+    <state_interface name="velocity"/>
+  </joint>
+</ros2_control> -->
+
+<!-- <gazebo>
+  <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+    <parameters>$(find emp_bot_description)/config/ros2_controllers.yaml</parameters>
+  </plugin>
+</gazebo> -->
+<link name="rgbd_camera_link">
+  <inertial>
+    <mass value="0.02"/>
+    <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+  </inertial>
+  <visual>
+    <geometry><box size="0.01 0.01 0.035  "/></geometry>
+    <material name="camera_black"><color rgba="0.08 0.08 0.08 1"/></material>
+  </visual>
+</link>
+
+<joint name="camera_mount_joint" type="fixed">
+  <parent link="link_7attached"/>
+  <child link="rgbd_camera_link"/>
+  <origin xyz="0 0.03 0.03" rpy="0 0 0"/>
+</joint>
+
+<!-- ROS optical frame: +Z forward, +X right, +Y down. -->
+<link name="rgbd_camera_optical_frame"/>
+<joint name="rgbd_camera_optical_joint" type="fixed">
+  <parent link="rgbd_camera_link"/>
+  <child link="rgbd_camera_optical_frame"/>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+</joint>
+
+<gazebo reference="rgbd_camera_link">
+  <sensor name="rgbd_camera" type="rgbd_camera">
+    <always_on>true</always_on>
+    <update_rate>10</update_rate>
+    <visualize>true</visualize>
+    <topic>rgbd_camera</topic>
+    <camera>
+      <horizontal_fov>1.047</horizontal_fov>
+      <image>
+        <width>1280</width>
+        <height>720</height>
+        <format>R8G8B8</format>
+      </image>
+      <clip><near>0.05</near><far>5.0</far></clip>
+    </camera>
+  </sensor>
+</gazebo>
+
+</robot>
+
+
+
+

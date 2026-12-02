@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="emp_bot">
+
+  <gazebo>
+  <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+  <robot_param>robot_description</robot_param>
+  <robot_param_node>robot_state_publisher</robot_param_node>
+    <parameters>$(find emp_bot_controller)/config/emp_bot_controllers.yaml</parameters>
+  </plugin>
+</gazebo>
+
+</robot>

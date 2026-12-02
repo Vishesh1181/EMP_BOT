@@ -1,0 +1,4 @@
+source;share/emp_bot_description/local_setup.bash
+source;share/emp_bot_description/local_setup.dsv
+source;share/emp_bot_description/local_setup.sh
+source;share/emp_bot_description/local_setup.zsh
